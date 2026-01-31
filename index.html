@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMR 修正版</title>
+<style>
+body{
+  margin:0;
+  background:#05060a;
+  color:#fff;
+  font-family:system-ui;
+}
+.container{max-width:420px;margin:auto;padding:12px 12px 200px;}
+.card{
+  background:#0e1320;
+  border-radius:18px;
+  padding:14px;
+  margin-bottom:12px;
+}
+.row{display:flex;gap:8px;justify-content:center}
+.slot{
+  width:60px;height:80px;
+  background:#1f2937;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  cursor:pointer;
+}
+.slot.active{outline:2px solid #22c55e}
+.player{color:#60a5fa}
+.banker{color:#f87171}
+.keypad{
+  position:fixed;
+  bottom:0;left:0;right:0;
+  background:#05060a;
+  padding:12px;
+}
+.keys{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+}
+.key{
+  background:#1f2937;
+  padding:14px;
+  border-radius:12px;
+  text-align:center;
+  font-size:18px;
+}
+.key.red{background:#b91c1c}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2 style="text-align:center">SMR 正確順序測試版</h2>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between">
+<b class="player">閒 PLAYER</b>
+<b class="banker">莊 BANKER</b>
+</div>
+
+<!-- 重點：順序一定是 P1,P2,B1,B2,P3,B3 -->
+<div class="row">
+<div id="P1" class="slot" onclick="selectSlot(0)"></div>
+<div id="P2" class="slot" onclick="selectSlot(1)"></div>
+<div id="B1" class="slot" onclick="selectSlot(2)"></div>
+<div id="B2" class="slot" onclick="selectSlot(3)"></div>
+<div id="P3" class="slot" onclick="selectSlot(4)"></div>
+<div id="B3" class="slot" onclick="selectSlot(5)"></div>
+</div>
+
+<div style="text-align:center;margin-top:6px">
+原始點數：閒 <span id="pSum">0</span>　莊 <span id="bSum">0</span>
+</div>
+
+<button style="width:100%;margin-top:8px" onclick="clearRound()">清除本局</button>
+</div>
+</div>
+
+<div class="keypad">
+<div class="keys">
+<div class="key" onclick="inputCard('A')">A</div>
+<div class="key" onclick="inputCard('2')">2</div>
+<div class="key" onclick="inputCard('3')">3</div>
+<div class="key" onclick="inputCard('4')">4</div>
+<div class="key" onclick="inputCard('5')">5</div>
+<div class="key" onclick="inputCard('6')">6</div>
+<div class="key" onclick="inputCard('7')">7</div>
+<div class="key" onclick="inputCard('8')">8</div>
+<div class="key" onclick="inputCard('9')">9</div>
+<div class="key" onclick="inputCard('10')">10</div>
+<div class="key" onclick="inputCard('J')">J</div>
+<div class="key" onclick="inputCard('Q')">Q</div>
+<div class="key" onclick="inputCard('K')">K</div>
+<div class="key red" onclick="skip()">不補</div>
+</div>
+</div>
+
+<script>
+// ✅ 正確順序
+const order = ["P1","P2","B1","B2","P3","B3"];
+let activeIndex = 0;
+let cards = {P1:"",P2:"",B1:"",B2:"",P3:"",B3:""};
+
+function selectSlot(i){
+  activeIndex=i;
+  updateActive();
+}
+
+function updateActive(){
+  order.forEach((id,idx)=>{
+    document.getElementById(id).classList.toggle("active", idx===activeIndex);
+  });
+}
+updateActive();
+
+function inputCard(c){
+  cards[order[activeIndex]] = c;
+  document.getElementById(order[activeIndex]).innerText = c;
+  if(activeIndex < 5) activeIndex++;
+  updateActive();
+  calculate();
+}
+
+function skip(){
+  cards[order[activeIndex]] = "";
+  document.getElementById(order[activeIndex]).innerText = "";
+  if(activeIndex < 5) activeIndex++;
+  updateActive();
+  calculate();
+}
+
+function clearRound(){
+  cards = {P1:"",P2:"",B1:"",B2:"",P3:"",B3:""};
+  order.forEach(id=>document.getElementById(id).innerText="");
+  activeIndex=0;
+  updateActive();
+  calculate();
+}
+
+// ✅ 原始點數規則
+function rawVal(c){
+  if(!c) return 0;
+  if(c==="A") return 1;
+  if(["10","J","Q","K"].includes(c)) return 0;
+  return parseInt(c);
+}
+
+function calculate(){
+  let pSum =
+    rawVal(cards.P1) +
+    rawVal(cards.P2) +
+    rawVal(cards.P3);
+
+  let bSum =
+    rawVal(cards.B1) +
+    rawVal(cards.B2) +
+    rawVal(cards.B3);
+
+  document.getElementById("pSum").innerText = pSum;
+  document.getElementById("bSum").innerText = bSum;
+}
+</script>
+</body>
+</html>
